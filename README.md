@@ -8,7 +8,7 @@ and the app assembles a PDF and a fixed-layout EPUB. Runs on Linux and Windows (
 
 ## Download
 
-Ready-to-run builds, no Python needed, are on the **Releases** page:
+Ready-to-run builds, no Python needed, are on the [**Releases**](https://github.com/DGdev91/ai_comic_maker/releases) page:
 
 - **Linux**: `ai_comicmaker-*-linux-x86_64.AppImage`. Make it executable (`chmod +x`, or Properties → Permissions), then double-click it.
 - **Windows**: `ai_comicmaker-*-windows-x86_64.zip`. Extract it and run `ai_comicmaker\ai_comicmaker.exe`.
