@@ -6,6 +6,8 @@ Creates comics with AI. A language model ([llama.cpp](https://github.com/ggml-or
 [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp) draws the characters and panels,
 and the app assembles a PDF and a fixed-layout EPUB. Runs on Linux and Windows (Vulkan), macOS (Metal).
 
+**New here? Read the [user guide](docs/GUIDE.md)**: a quick tour of the app, with screenshots.
+
 ## Download
 
 Ready-to-run builds, no Python needed, are on the [**Releases**](https://github.com/DGdev91/ai_comic_maker/releases) page:
@@ -27,7 +29,7 @@ pip install --user -e .    # or: uv run ai_comicmaker
 At first start the app asks for a **storage folder** for engines and models (default below). Models already
 anywhere inside it are found and reused, so it can be an existing model collection. In **Setup**, download the
 engines (`llama-server`, `sd-cli`) and the models, or use files already on disk (*Use existing...*).
-Then **File → New project** and follow the tabs:
+Then **File → New project** and follow the tabs (step by step, with screenshots, in the [user guide](docs/GUIDE.md)):
 
 1. **Story**: describe the idea, chat with the AI, then *Generate layout*.
    **Layout**: edit pages, panels (grid cells), prompts and balloons by hand.
