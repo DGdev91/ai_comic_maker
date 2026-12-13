@@ -56,12 +56,38 @@ def pyinstaller() -> Path:
     return BUILD / "pyinstaller" / (f"{TITLE}.app" if SYSTEM == "macos" else NAME)
 
 
+# Libraries the AppImage takes from the system when the system has them, and from the bundle otherwise.
+# Qt plugins installed on the system (e.g. a desktop style such as Breeze, when there is one) are built against
+# the system's copies and can crash with the older ones PyInstaller bundles from the build machine.
+PREFER_SYSTEM = ["libstdc++.so.6", "libgcc_s.so.1", "liblzma.so.5"]
+
+# Each preferred library sits in its own folder outside the bundle, and is put on the library path only when the
+# system index (ldconfig) has no 64-bit copy of it. No ldconfig: all the bundled copies are used.
+APPRUN = """#!/bin/sh
+HERE="$(dirname "$(readlink -f "$0")")"
+INDEX="$( (ldconfig -p || /sbin/ldconfig -p) 2>/dev/null)"
+for dir in "$HERE"/usr/lib/fallback/*/; do
+    name="$(basename "$dir")"
+    if ! printf '%s\\n' "$INDEX" | grep -q "[[:space:]]$name (libc6,"; then
+        LD_LIBRARY_PATH="${dir%/}${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+    fi
+done
+[ -n "$LD_LIBRARY_PATH" ] && export LD_LIBRARY_PATH  # never an empty one: it would mean the current folder
+exec "$HERE/usr/lib/{name}/{name}" "$@"
+"""
+
+
 def appimage(app: Path) -> Path:
     appdir = BUILD / "AppDir"
     shutil.rmtree(appdir, ignore_errors=True)
     shutil.copytree(app, appdir / "usr/lib" / NAME, symlinks=True)
+    for lib in PREFER_SYSTEM:
+        bundled = appdir / "usr/lib" / NAME / "_internal" / lib
+        if bundled.exists():
+            (appdir / "usr/lib/fallback" / lib).mkdir(parents=True)
+            bundled.rename(appdir / "usr/lib/fallback" / lib / lib)
     run = appdir / "AppRun"
-    run.write_text(f'#!/bin/sh\nexec "$(dirname "$(readlink -f "$0")")/usr/lib/{NAME}/{NAME}" "$@"\n')
+    run.write_text(APPRUN.replace("{name}", NAME))
     run.chmod(0o755)
     (appdir / f"{NAME}.desktop").write_text(f"[Desktop Entry]\nType=Application\nName={TITLE}\nComment=Create comics with AI\n"
                                             f"Exec={NAME}\nIcon={NAME}\nCategories=Graphics;\nTerminal=false\n")

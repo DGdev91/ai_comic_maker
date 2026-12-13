@@ -30,7 +30,10 @@ def system_styles() -> str | None:
             link.unlink(missing_ok=True)
             link.symlink_to(styles)
         # ponytail: tested at every start (~0.5 s); cache the result per system Qt version if it gets noticeable
-        ok = subprocess.run([sys.executable, "--probe-style", str(root)], capture_output=True, timeout=15).returncode == 0
+        # RESET_ENVIRONMENT: the child starts as a new instance, with the same bundled libraries as this process
+        # (otherwise it inherits our cleaned library path, loads the system ones and passes when we would crash)
+        ok = subprocess.run([sys.executable, "--probe-style", str(root)], capture_output=True, timeout=15,
+                            env={**os.environ, "PYINSTALLER_RESET_ENVIRONMENT": "1"}).returncode == 0
     except (OSError, subprocess.SubprocessError):
         return None
     return str(root) if ok else None
