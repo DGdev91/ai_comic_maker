@@ -74,7 +74,8 @@ def appimage(app: Path) -> Path:
         tool.chmod(0o755)
     out = DIST / f"{BASE}.AppImage"
     # extract-and-run: works where FUSE is missing, as on CI machines
-    subprocess.run([str(tool), str(appdir), str(out)], check=True,
+    # -n: no AppStream metadata (only app catalogs use it)
+    subprocess.run([str(tool), "-n", str(appdir), str(out)], check=True,
                    env={**os.environ, "ARCH": ARCH, "APPIMAGE_EXTRACT_AND_RUN": "1"})
     return out
 

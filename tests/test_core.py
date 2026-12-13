@@ -159,9 +159,9 @@ def test_export_png():
         import zipfile
         for kw, name, mime in (({}, "p1.jpg", "image/jpeg"), ({"image": "png", "width": 800}, "p1.png", "image/png")):
             export.export_epub(p, Path(d), Path(d) / "t.epub", **kw)
-            z = zipfile.ZipFile(Path(d) / "t.epub")
-            assert mime in z.read("OEBPS/content.opf").decode()
-            assert QImage.fromData(z.read(f"OEBPS/img/{name}")).width() == kw.get("width", export.PAGE_W)
+            with zipfile.ZipFile(Path(d) / "t.epub") as z:  # closed: Windows cannot delete an open file
+                assert mime in z.read("OEBPS/content.opf").decode()
+                assert QImage.fromData(z.read(f"OEBPS/img/{name}")).width() == kw.get("width", export.PAGE_W)
 
 
 if __name__ == "__main__":
