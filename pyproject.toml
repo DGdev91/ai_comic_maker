@@ -1,0 +1,13 @@
+[project]
+name = "ai_comicmaker"
+version = "0.1.0"
+description = "Create comics with AI: LLM for story and layout, stable-diffusion.cpp for images"
+requires-python = ">=3.12"
+dependencies = ["PySide6-Essentials>=6.6", "numpy"]
+
+[project.scripts]
+ai_comicmaker = "ai_comicmaker.__main__:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

@@ -1,0 +1,43 @@
+# Ready-to-run builds for Linux (AppImage), Windows (portable zip) and macOS (dmg).
+# Push a version tag (git tag v0.2.0 && git push --tags): the builds are attached to that GitHub release.
+# "Run workflow" in the Actions tab builds them without a release (download them from the run page).
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write  # to create the release
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        # Linux: the oldest supported Ubuntu, so the AppImage runs on older distributions too
+        # macOS: Apple Silicon runner
+        os: [ubuntu-22.04, windows-latest, macos-14]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Qt libraries for the Linux build
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libxkbcommon-x11-0 libxcb-cursor0 libfontconfig1
+      - run: python -m pip install . pyinstaller pillow
+      - run: python tests/test_core.py
+        env:
+          QT_QPA_PLATFORM: offscreen
+      - run: python packaging/build.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.os }}
+          path: dist/*
+      - if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
